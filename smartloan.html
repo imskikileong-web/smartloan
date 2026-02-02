@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 SmartLoan - Elite Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body, html { margin:0; padding:0; font-family:'Orbitron',sans-serif; background:#0b0b0b; color:#fff; height:100%; overflow:hidden; }
+
+/* ===== 粒子背景 ===== */
+#particles { position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; background:#0b0b0b; }
+
+/* ===== 欢迎页 ===== */
+#welcome { display:flex; flex-direction:column; justify-content:center; align-items:center; height:100vh; text-align:center; background:#0b0b0b; cursor:pointer; }
+#welcome h1 { font-size:3em; color:#FFD700; margin-bottom:15px; letter-spacing:1px; text-shadow:0 0 15px #FFD700,0 0 25px #FFD700; }
+#welcome p { font-size:1.2em; color:#ccc; margin-bottom:15px; max-width:600px; line-height:1.6; }
+#welcome .epg-note { color:#FFD700; font-size:0.9em; margin-bottom:30px; letter-spacing:0.5px; }
+#welcome button { padding:14px 28px; background:linear-gradient(45deg,#FFD700,#FFC700); color:#0b0b0b; font-size:16px; font-weight:700; box-shadow:0 4px 20px rgba(255,215,0,0.3); text-shadow:0 0 5px #fff; cursor:pointer; transition:0.3s; }
+#welcome button:hover { transform:scale(1.05); box-shadow:0 6px 25px rgba(255,215,0,0.5); }
+
+/* ===== 主界面 ===== */
+#main { display:none; flex-direction:column; height:100vh; }
+.header { padding:15px; background:#1a1a1a; color:#FFD700; font-size:1.7em; font-weight:700; text-align:center; letter-spacing:1px; text-shadow:0 0 5px #FFD700; }
+.container { flex:1; display:flex; overflow:hidden; }
+.sidebar { width:300px; background:#141414; padding:20px; border-right:1px solid #333; overflow-y:auto; }
+.sidebar h2 { color:#FFD700; margin-top:0; letter-spacing:0.5px; font-weight:700; }
+.sidebar p { color:#ccc; font-size:0.95em; line-height:1.6; }
+.quick-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.quick-btns button { padding:6px 12px; background:#FFD700; color:#0b0b0b; font-size:12px; font-weight:700; box-shadow:0 2px 8px rgba(255,215,0,0.3); cursor:pointer; transition:0.3s; }
+.quick-btns button:hover { transform:scale(1.05); }
+
+/* ===== 内容区 ===== */
+.content { flex:1; display:flex; flex-direction:column; padding:20px; overflow-y:auto; position:relative; }
+#results { display:flex; flex-direction:column; gap:14px; margin-bottom:80px; }
+.bank-card { background:#1a1a1a; border:1px solid #FFD700; border-radius:16px; padding:16px; cursor:pointer; transition:0.3s; box-shadow:0 2px 8px rgba(255,215,0,0.1); }
+.bank-card:hover { transform:translateY(-4px); box-shadow:0 8px 20px rgba(255,215,0,0.4); }
+.bank-title { font-weight:700; font-size:18px; color:#FFD700; margin-bottom:8px; letter-spacing:0.5px; }
+.bank-icons span { margin-right:8px; font-size:14px; color:#ccc; }
+
+/* ===== 弹窗 ===== */
+.tooltip { display:none; position:absolute; background:#1a1a1a; border:1px solid #FFD700; border-radius:12px; padding:14px; box-shadow:0 6px 20px rgba(255,215,0,0.4); z-index:10; width:300px; font-size:13px; line-height:1.5; }
+
+/* ===== 输入栏 ===== */
+#input-bar { position:fixed; bottom:0; left:0; width:100%; display:flex; background:#1a1a1a; border-top:1px solid #333; padding:12px 16px; gap:12px; }
+#query { flex:1; padding:12px 14px; border-radius:8px; border:1px solid #333; background:#0b0b0b; color:#fff; font-size:14px; box-shadow:inset 0 1px 4px rgba(255,255,255,0.05); }
+#query::placeholder { color:#aaa; }
+#query-btn { padding:12px 20px; background:linear-gradient(45deg,#FFD700,#FFC700); color:#0b0b0b; font-weight:700; box-shadow:0 4px 12px rgba(255,215,0,0.3); cursor:pointer; }
+#query-btn:hover { transform:scale(1.05); }
+
+/* ===== 响应式 ===== */
+@media(max-width:768px){ .container { flex-direction:column; } .sidebar { width:100%; border-right:none; border-bottom:1px solid #333; } .content { padding-bottom:100px; } }
+</style>
+</head>
+<body>
+
+<!-- 粒子背景 -->
+<canvas id="particles"></canvas>
+
+<!-- 背景音乐 -->
+<audio id="bg-music" loop>
+  <source src="your-music-file.mp3" type="audio/mpeg">
+</audio>
+
+<!-- 欢迎页 -->
+<div id="welcome">
+  <h1>Welcome to SmartLoan</h1>
+  <p>Your premium bank rules Q&A system. Ask any question about Malaysian banks and get instant results. No installation required.</p>
+  <div class="epg-note">Only available for EPG Group</div>
+  <button onclick="enterMain()">Enter SmartLoan</button>
+</div>
+
+<!-- 主界面 -->
+<div id="main">
+  <div class="header">🧠 SmartLoan - Elite Edition</div>
+  <div class="container">
+    <div class="sidebar">
+      <h2>How to Use</h2>
+      <p>Type your question, e.g., "Which banks accept PTPTN arrears?"<br>
+      Or use the filters and quick examples below.</p>
+      <div class="quick-btns">
+        <button onclick="quickExample('PTPTN')">PTPTN Example</button>
+        <button onclick="quickExample('PTPTN & Cash Out >200k')">PTPTN + Cash Out>200k</button>
+        <button onclick="quickExample('100% Loan & Commercial Property')">100% Loan + Commercial</button>
+      </div>
+    </div>
+    <div class="content">
+      <div id="results"></div>
+    </div>
+  </div>
+  <div id="input-bar">
+    <input type="text" id="query" placeholder="Enter your question..." />
+    <button id="query-btn" onclick="processQuery()">Search</button>
+  </div>
+</div>
+
+<div id="tooltip" class="tooltip"></div>
+
+<script>
+// ===== 粒子背景 =====
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+let particlesArray=[];
+for(let i=0;i<100;i++){
+    particlesArray.push({
+        x:Math.random()*w,
+        y:Math.random()*h,
+        r:Math.random()*2+1,
+        dx:(Math.random()-0.5)*0.5,
+        dy:(Math.random()-0.5)*0.5
+    });
+}
+function animateParticles(){
+    ctx.clearRect(0,0,w,h);
+    particlesArray.forEach(p=>{
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle="rgba(255,215,0,0.6)";
+        ctx.fill();
+        p.x+=p.dx; p.y+=p.dy;
+        if(p.x<0||p.x>w)p.dx*=-1;
+        if(p.y<0||p.y>h)p.dy*=-1;
+    });
+    requestAnimationFrame(animateParticles);
+}
+animateParticles();
+window.addEventListener('resize',()=>{ w=canvas.width=window.innerWidth; h=canvas.height=window.innerHeight; });
+
+// ===== 音乐控制 =====
+const music = document.getElementById("bg-music");
+document.getElementById("welcome").addEventListener("click",()=>{ if(music.paused) music.play(); });
+
+// ===== 欢迎页进入主界面 =====
+function enterMain(){
+  document.getElementById("welcome").style.display="none";
+  document.getElementById("main").style.display="flex";
+  music.pause(); // 停止音乐
+}
+
+// ===== 示例数据库 =====
+const smartloan_db = [
+  { "name":"Maybank","ptptn":true,"ptptn_note":"Must reschedule","ctos_issue":true,"clean_ccris":true,"commercial_property":true,"loan_100":true,"loan_100_note":"Max RM500k","cashout":true,"cashout_note":"Cash Out > RM200k","max_age":70 },
+  { "name":"RHB Bank","ptptn":true,"ctos_issue":false,"clean_ccris":true,"commercial_property":true,"loan_100":true,"loan_100_note":"","cashout":true,"cashout_note":"Max 10 years","max_age":70 }
+];
+
+// ===== 查询逻辑 =====
+function parseQuery(text){
+    const conditions={};
+    text=text.toLowerCase();
+    if(text.includes("ptptn")) conditions.ptptn=true;
+    if(text.includes("ctos")) conditions.ctos_issue=true;
+    if(text.includes("clean ccris")) conditions.clean_ccris=true;
+    if(text.includes("cash out")) conditions.cashout=true;
+    if(text.includes("100% loan")) conditions.loan_100=true;
+    if(text.includes("commercial")) conditions.commercial_property=true;
+    return conditions;
+}
+function smartloanQuery(conditions){
+    return smartloan_db.filter(bank=>{
+        return Object.keys(conditions).every(key=>bank[key]===conditions[key]);
+    });
+}
+function displayResults(results){
+    const resultsDiv=document.getElementById("results");
+    const tooltip=document.getElementById("tooltip");
+    tooltip.style.display="none";
+    resultsDiv.innerHTML="";
+    if(results.length===0){ resultsDiv.innerHTML="<p>❌ No banks match your query</p>"; return; }
+    results.forEach(bank=>{
+        const div=document.createElement("div");
+        div.className="bank-card";
+        div.innerHTML=`<div class="bank-title">${bank.name}</div>
+                       <div class="bank-icons">
+                         <span>PTPTN: ${bank.ptptn? "✅":"❌"}</span>
+                         <span>CTOS: ${bank.ctos_issue? "✅":"❌"}</span>
+                         <span>CCRIS: ${bank.clean_ccris? "✅":"❌"}</span>
+                       </div>`;
+        div.onclick=function(e){
+            tooltip.style.display="block";
+            tooltip.style.left=(e.pageX+10)+"px";
+            tooltip.style.top=(e.pageY+10)+"px";
+            tooltip.innerHTML=`
+                <strong>${bank.name}</strong><br>
+                PTPTN: ${bank.ptptn? "✅" : "❌"} ${bank.ptptn_note||""}<br>
+                CTOS: ${bank.ctos_issue? "✅" : "❌"}<br>
+                Clean CCRIS: ${bank.clean_ccris? "✅" : "❌"}<br>
+                100% Loan: ${bank.loan_100? "✅" : "❌"} ${bank.loan_100_note||""}<br>
+                Cash Out: ${bank.cashout? "✅" : "❌"} ${bank.cashout_note||""}<br>
+                Commercial Property: ${bank.commercial_property? "✅" : "❌"}<br>
+                Max Age: ${bank.max_age}
+            `;
+        };
+        resultsDiv.appendChild(div);
+    });
+}
+
+// ===== 查询按钮 =====
+function processQuery(){
+    const queryText=document.getElementById("query").value;
+    const conditions=parseQuery(queryText);
+    const results=smartloanQuery(conditions);
+    displayResults(results);
+}
+
+// ===== 快速示例按钮 =====
+function quickExample(text){
+    document.getElementById("query").value=text;
+    processQuery();
+}
+</script>
+
+</body>
+</html>
